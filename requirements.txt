@@ -1,0 +1,7 @@
+torch>=2.2
+numpy>=1.24
+gymnasium>=0.29
+pytest>=7.4
+
+# Only needed to redraw the figures (experiments/plot.py):
+# matplotlib>=3.7

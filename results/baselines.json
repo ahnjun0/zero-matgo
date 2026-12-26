@@ -1,0 +1,256 @@
+[
+  {
+    "group": "baseline",
+    "a": "random",
+    "b": "random",
+    "sims": 0,
+    "a_name": "random",
+    "b_name": "random",
+    "deals": 200,
+    "games": 400,
+    "wins": 171,
+    "losses": 173,
+    "draws": 56,
+    "win_rate": 0.4275,
+    "win_rate_ci95": [
+      0.3799,
+      0.4764
+    ],
+    "mean_payout_margin": 0.17,
+    "seed": 0,
+    "seconds": 0.1
+  },
+  {
+    "group": "baseline",
+    "a": "heuristic",
+    "b": "random",
+    "sims": 0,
+    "a_name": "heuristic",
+    "b_name": "random",
+    "deals": 200,
+    "games": 400,
+    "wins": 239,
+    "losses": 93,
+    "draws": 68,
+    "win_rate": 0.5975,
+    "win_rate_ci95": [
+      0.5487,
+      0.6444
+    ],
+    "mean_payout_margin": 22.65,
+    "seed": 0,
+    "seconds": 0.2
+  },
+  {
+    "group": "baseline",
+    "a": "mcts-score",
+    "b": "random",
+    "sims": 100,
+    "a_name": "mcts-score(100)",
+    "b_name": "random",
+    "deals": 200,
+    "games": 400,
+    "wins": 328,
+    "losses": 64,
+    "draws": 8,
+    "win_rate": 0.82,
+    "win_rate_ci95": [
+      0.7794,
+      0.8546
+    ],
+    "mean_payout_margin": 19.855,
+    "seed": 0,
+    "seconds": 23.2
+  },
+  {
+    "group": "baseline",
+    "a": "mcts-score",
+    "b": "heuristic",
+    "sims": 100,
+    "a_name": "mcts-score(100)",
+    "b_name": "heuristic",
+    "deals": 200,
+    "games": 400,
+    "wins": 229,
+    "losses": 144,
+    "draws": 27,
+    "win_rate": 0.5725,
+    "win_rate_ci95": [
+      0.5236,
+      0.6201
+    ],
+    "mean_payout_margin": -1.683,
+    "seed": 0,
+    "seconds": 22.2
+  },
+  {
+    "group": "sign_ablation",
+    "a": "mcts-score",
+    "b": "random",
+    "sims": 100,
+    "original_selection": true,
+    "a_name": "mcts-score(100)",
+    "b_name": "random",
+    "deals": 200,
+    "games": 400,
+    "wins": 136,
+    "losses": 224,
+    "draws": 40,
+    "win_rate": 0.34,
+    "win_rate_ci95": [
+      0.2953,
+      0.3877
+    ],
+    "mean_payout_margin": -7.085,
+    "seed": 0,
+    "seconds": 20.0
+  },
+  {
+    "group": "sign_ablation",
+    "a": "mcts-score",
+    "b": "heuristic",
+    "sims": 100,
+    "original_selection": true,
+    "a_name": "mcts-score(100)",
+    "b_name": "heuristic",
+    "deals": 200,
+    "games": 400,
+    "wins": 83,
+    "losses": 274,
+    "draws": 43,
+    "win_rate": 0.2075,
+    "win_rate_ci95": [
+      0.1706,
+      0.2499
+    ],
+    "mean_payout_margin": -36.057,
+    "seed": 0,
+    "seconds": 20.4
+  },
+  {
+    "group": "scaling",
+    "a": "mcts-score",
+    "b": "heuristic",
+    "sims": 10,
+    "a_name": "mcts-score(10)",
+    "b_name": "heuristic",
+    "deals": 200,
+    "games": 400,
+    "wins": 150,
+    "losses": 218,
+    "draws": 32,
+    "win_rate": 0.375,
+    "win_rate_ci95": [
+      0.329,
+      0.4234
+    ],
+    "mean_payout_margin": -12.27,
+    "seed": 0,
+    "seconds": 2.0
+  },
+  {
+    "group": "scaling",
+    "a": "mcts-score",
+    "b": "heuristic",
+    "sims": 25,
+    "a_name": "mcts-score(25)",
+    "b_name": "heuristic",
+    "deals": 200,
+    "games": 400,
+    "wins": 218,
+    "losses": 151,
+    "draws": 31,
+    "win_rate": 0.545,
+    "win_rate_ci95": [
+      0.496,
+      0.5931
+    ],
+    "mean_payout_margin": -2.228,
+    "seed": 0,
+    "seconds": 4.9
+  },
+  {
+    "group": "scaling",
+    "a": "mcts-score",
+    "b": "heuristic",
+    "sims": 50,
+    "a_name": "mcts-score(50)",
+    "b_name": "heuristic",
+    "deals": 200,
+    "games": 400,
+    "wins": 225,
+    "losses": 152,
+    "draws": 23,
+    "win_rate": 0.5625,
+    "win_rate_ci95": [
+      0.5135,
+      0.6103
+    ],
+    "mean_payout_margin": -3.893,
+    "seed": 0,
+    "seconds": 10.3
+  },
+  {
+    "group": "scaling",
+    "a": "mcts-score",
+    "b": "heuristic",
+    "sims": 100,
+    "a_name": "mcts-score(100)",
+    "b_name": "heuristic",
+    "deals": 200,
+    "games": 400,
+    "wins": 229,
+    "losses": 144,
+    "draws": 27,
+    "win_rate": 0.5725,
+    "win_rate_ci95": [
+      0.5236,
+      0.6201
+    ],
+    "mean_payout_margin": -1.683,
+    "seed": 0,
+    "seconds": 20.1
+  },
+  {
+    "group": "scaling",
+    "a": "mcts-score",
+    "b": "heuristic",
+    "sims": 200,
+    "a_name": "mcts-score(200)",
+    "b_name": "heuristic",
+    "deals": 200,
+    "games": 400,
+    "wins": 252,
+    "losses": 128,
+    "draws": 20,
+    "win_rate": 0.63,
+    "win_rate_ci95": [
+      0.5817,
+      0.6759
+    ],
+    "mean_payout_margin": 3.158,
+    "seed": 0,
+    "seconds": 37.1
+  },
+  {
+    "group": "scaling",
+    "a": "mcts-score",
+    "b": "heuristic",
+    "sims": 400,
+    "a_name": "mcts-score(400)",
+    "b_name": "heuristic",
+    "deals": 200,
+    "games": 400,
+    "wins": 251,
+    "losses": 117,
+    "draws": 32,
+    "win_rate": 0.6275,
+    "win_rate_ci95": [
+      0.5791,
+      0.6735
+    ],
+    "mean_payout_margin": 3.652,
+    "seed": 0,
+    "seconds": 68.0
+  }
+]

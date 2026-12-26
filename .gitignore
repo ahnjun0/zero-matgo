@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+build/
+dist/
+
+# Environments
+.venv/
+venv/
+env/
+.env
+.env.*
+
+# Training output: logs, checkpoints, self-play data
+runs/
+data/
+checkpoints/
+*.pt
+*.pth
+*.ckpt
+*.npz
+*.log
+nohup.out
+
+# Editors and OS
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# Local notes and tooling that do not belong in the repository
+CLAUDE.md
+.claude/

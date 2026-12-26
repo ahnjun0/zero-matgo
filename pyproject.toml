@@ -1,0 +1,18 @@
+[project]
+name = "zero-matgo"
+version = "0.1.0"
+description = "Determinized MCTS and self-play for Matgo, a two-player imperfect-information card game"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = [
+    "torch>=2.2",
+    "numpy>=1.24",
+    "gymnasium>=0.29",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7.4"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

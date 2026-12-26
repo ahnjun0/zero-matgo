@@ -1,0 +1,19 @@
+{
+  "a": "mcts-net(64)",
+  "b": "mcts-score(64)",
+  "deals": 100,
+  "games": 200,
+  "wins": 127,
+  "losses": 73,
+  "draws": 0,
+  "win_rate": 0.635,
+  "win_rate_ci95": [
+    0.5663157405897017,
+    0.6985958378123518
+  ],
+  "mean_payout_margin": 3.215,
+  "seed": 1,
+  "sims_a": 64,
+  "sims_b": 64,
+  "seconds": 198.13944482803345
+}
