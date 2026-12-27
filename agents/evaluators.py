@@ -79,8 +79,10 @@ class NetworkEvaluator:
         for i, state in enumerate(states):
             obs = ObservationEncoder.encode(state)[None]            # (1, 32, 48)
             hist = histories[i] if histories is not None else None
-            if hist is not None and len(hist) > 0:
-                obs = np.concatenate([hist[-(self.max_seq_len - 1):], obs], axis=0)
+            if hist is not None:
+                hist = history_tail(hist, self.max_seq_len)
+                if len(hist) > 0:
+                    obs = np.concatenate([hist, obs], axis=0)
             sequences.append(obs)
 
         obs_batch, seq_lengths = pad_sequences(sequences)
@@ -91,6 +93,16 @@ class NetworkEvaluator:
             logits, values = self.model(obs_tensor, len_tensor)
 
         return logits.float().cpu().numpy(), values.float().squeeze(1).cpu().numpy()
+
+
+def history_tail(frames, max_seq_len: int):
+    """The earlier observations that fit in front of the current one: the last ``max_seq_len - 1``.
+
+    Written without a negative slice on purpose: ``frames[-0:]`` is the whole
+    sequence, which made a model with ``max_seq_len == 1`` receive its full history.
+    """
+    keep = max_seq_len - 1
+    return frames[max(0, len(frames) - keep):] if keep > 0 else frames[:0]
 
 
 def pad_sequences(sequences: Sequence[np.ndarray]) -> Tuple[np.ndarray, np.ndarray]:

@@ -10,5 +10,7 @@
   "decisions_with_a_choice": 4356,
   "plays_capturing_card": 0.5087,
   "policy_mass_on_capturing_cards": 0.5027,
-  "uniform_random_baseline": 0.5155
+  "uniform_random_baseline": 0.5155,
+  "go_stop_decisions": 372,
+  "calls_stop": 1.0
 }

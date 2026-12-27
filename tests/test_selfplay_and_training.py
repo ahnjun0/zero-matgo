@@ -196,3 +196,20 @@ def test_cli_presets_and_overrides():
     assert cfg.simulations == 5 and cfg.run_dir == "x"
     assert cfg.d_model == train_module.PRESETS["smoke"]["d_model"]
     assert train_module.parse_args([]).simulations == TrainConfig().simulations
+
+
+def test_training_runs_without_history(tmp_path):
+    """Regression: --max-seq-len 1 crashed on the second move of the first self-play game."""
+    run_dir = str(tmp_path / "nohist")
+    cfg = TrainConfig(
+        iterations=1, games_per_iter=3, simulations=6, batch_size=16, epochs=1,
+        d_model=32, card_layers=1, temporal_layers=1, max_seq_len=1,
+        eval_every=1, eval_deals=1, eval_sims=6, eval_opponent="random",
+        checkpoint_every=0, run_dir=run_dir, device="cpu", seed=0)
+
+    train_module.train(cfg)
+
+    model, _ = load_checkpoint(os.path.join(run_dir, "latest.pt"))
+    assert model.max_seq_len == 1
+    with open(os.path.join(run_dir, "metrics.csv")) as f:
+        assert [r["iteration"] for r in csv.DictReader(f)] == ["0", "1"]

@@ -1,0 +1,16 @@
+{
+  "checkpoint": "randomly initialized",
+  "games": 600,
+  "policy_only_vs_random": {
+    "wins": 15,
+    "losses": 307,
+    "draws": 278,
+    "win_rate": 0.025
+  },
+  "decisions_with_a_choice": 4293,
+  "plays_capturing_card": 0.5162,
+  "policy_mass_on_capturing_cards": 0.5148,
+  "uniform_random_baseline": 0.5205,
+  "go_stop_decisions": 722,
+  "calls_stop": 0.0194
+}

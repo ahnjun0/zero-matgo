@@ -1,0 +1,16 @@
+{
+  "checkpoint": "runs/hist_s1/latest.pt",
+  "games": 600,
+  "policy_only_vs_random": {
+    "wins": 440,
+    "losses": 138,
+    "draws": 22,
+    "win_rate": 0.7333
+  },
+  "decisions_with_a_choice": 4192,
+  "plays_capturing_card": 0.7385,
+  "policy_mass_on_capturing_cards": 0.5739,
+  "uniform_random_baseline": 0.4784,
+  "go_stop_decisions": 579,
+  "calls_stop": 0.7513
+}

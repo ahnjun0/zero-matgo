@@ -10,6 +10,7 @@ import numpy as np
 
 from core.encoder import ObservationEncoder
 from envs.matgo_env import MatgoEnv
+from agents.evaluators import history_tail
 from agents.mcts.search import MCTSSearcher, outcome_value
 
 
@@ -71,8 +72,8 @@ def generate_selfplay_data(searcher: MCTSSearcher, num_games: int, max_seq_len: 
         states = [envs[g].state for g in active]
         histories = []
         for g, state in zip(active, states):
-            past = frames[g][state.turn]
-            histories.append(np.stack(past[-(max_seq_len - 1):]) if past else None)
+            past = history_tail(frames[g][state.turn], max_seq_len)
+            histories.append(np.stack(past) if past else None)
 
         results = searcher.search_batch(states, histories, add_noise=True)
 

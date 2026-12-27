@@ -60,7 +60,7 @@
     ],
     "mean_payout_margin": 19.855,
     "seed": 0,
-    "seconds": 23.2
+    "seconds": 19.9
   },
   {
     "group": "baseline",
@@ -81,7 +81,7 @@
     ],
     "mean_payout_margin": -1.683,
     "seed": 0,
-    "seconds": 22.2
+    "seconds": 18.9
   },
   {
     "group": "sign_ablation",
@@ -103,7 +103,7 @@
     ],
     "mean_payout_margin": -7.085,
     "seed": 0,
-    "seconds": 20.0
+    "seconds": 16.9
   },
   {
     "group": "sign_ablation",
@@ -125,7 +125,7 @@
     ],
     "mean_payout_margin": -36.057,
     "seed": 0,
-    "seconds": 20.4
+    "seconds": 17.3
   },
   {
     "group": "scaling",
@@ -146,7 +146,7 @@
     ],
     "mean_payout_margin": -12.27,
     "seed": 0,
-    "seconds": 2.0
+    "seconds": 1.7
   },
   {
     "group": "scaling",
@@ -167,7 +167,7 @@
     ],
     "mean_payout_margin": -2.228,
     "seed": 0,
-    "seconds": 4.9
+    "seconds": 4.2
   },
   {
     "group": "scaling",
@@ -188,7 +188,7 @@
     ],
     "mean_payout_margin": -3.893,
     "seed": 0,
-    "seconds": 10.3
+    "seconds": 9.0
   },
   {
     "group": "scaling",
@@ -209,7 +209,7 @@
     ],
     "mean_payout_margin": -1.683,
     "seed": 0,
-    "seconds": 20.1
+    "seconds": 19.8
   },
   {
     "group": "scaling",
@@ -230,7 +230,7 @@
     ],
     "mean_payout_margin": 3.158,
     "seed": 0,
-    "seconds": 37.1
+    "seconds": 44.2
   },
   {
     "group": "scaling",
@@ -251,6 +251,132 @@
     ],
     "mean_payout_margin": 3.652,
     "seed": 0,
-    "seconds": 68.0
+    "seconds": 77.8
+  },
+  {
+    "group": "revealed",
+    "a": "mcts-oracle-hand",
+    "b": "random",
+    "sims": 100,
+    "a_name": "mcts-oracle-hand(100)",
+    "b_name": "random",
+    "deals": 200,
+    "games": 400,
+    "wins": 310,
+    "losses": 76,
+    "draws": 14,
+    "win_rate": 0.775,
+    "win_rate_ci95": [
+      0.7316,
+      0.8132
+    ],
+    "mean_payout_margin": 20.71,
+    "seed": 0,
+    "seconds": 21.0
+  },
+  {
+    "group": "revealed",
+    "a": "mcts-oracle-hand",
+    "b": "heuristic",
+    "sims": 100,
+    "a_name": "mcts-oracle-hand(100)",
+    "b_name": "heuristic",
+    "deals": 200,
+    "games": 400,
+    "wins": 267,
+    "losses": 110,
+    "draws": 23,
+    "win_rate": 0.6675,
+    "win_rate_ci95": [
+      0.6199,
+      0.7119
+    ],
+    "mean_payout_margin": 3.797,
+    "seed": 0,
+    "seconds": 20.8
+  },
+  {
+    "group": "revealed",
+    "a": "mcts-oracle-hand",
+    "b": "mcts-score",
+    "sims": 100,
+    "a_name": "mcts-oracle-hand(100)",
+    "b_name": "mcts-score(100)",
+    "deals": 200,
+    "games": 400,
+    "wins": 224,
+    "losses": 176,
+    "draws": 0,
+    "win_rate": 0.56,
+    "win_rate_ci95": [
+      0.511,
+      0.6078
+    ],
+    "mean_payout_margin": 3.18,
+    "seed": 0,
+    "seconds": 40.4
+  },
+  {
+    "group": "revealed",
+    "a": "mcts-oracle",
+    "b": "random",
+    "sims": 100,
+    "a_name": "mcts-oracle(100)",
+    "b_name": "random",
+    "deals": 200,
+    "games": 400,
+    "wins": 387,
+    "losses": 10,
+    "draws": 3,
+    "win_rate": 0.9675,
+    "win_rate_ci95": [
+      0.9452,
+      0.9809
+    ],
+    "mean_payout_margin": 32.292,
+    "seed": 0,
+    "seconds": 21.7
+  },
+  {
+    "group": "revealed",
+    "a": "mcts-oracle",
+    "b": "heuristic",
+    "sims": 100,
+    "a_name": "mcts-oracle(100)",
+    "b_name": "heuristic",
+    "deals": 200,
+    "games": 400,
+    "wins": 347,
+    "losses": 41,
+    "draws": 12,
+    "win_rate": 0.8675,
+    "win_rate_ci95": [
+      0.8308,
+      0.8973
+    ],
+    "mean_payout_margin": 19.738,
+    "seed": 0,
+    "seconds": 20.9
+  },
+  {
+    "group": "revealed",
+    "a": "mcts-oracle",
+    "b": "mcts-score",
+    "sims": 100,
+    "a_name": "mcts-oracle(100)",
+    "b_name": "mcts-score(100)",
+    "deals": 200,
+    "games": 400,
+    "wins": 353,
+    "losses": 47,
+    "draws": 0,
+    "win_rate": 0.8825,
+    "win_rate_ci95": [
+      0.8472,
+      0.9105
+    ],
+    "mean_payout_margin": 22.545,
+    "seed": 0,
+    "seconds": 33.5
   }
 ]

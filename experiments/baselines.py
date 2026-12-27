@@ -5,6 +5,8 @@
    simulation budgets.
 3. Sign ablation: the same search with the selection rule of the original code,
    which used each child's value from the child's own point of view.
+4. Revealed cards: the same search told the opponent's hand (deck order still
+   sampled), or told everything. References for what the hidden cards cost.
 
 Every match uses paired deals (each deal twice, seats swapped) and a fixed seed.
 
@@ -34,6 +36,10 @@ def matchups(scaling_sims):
         dict(group="sign_ablation", a="mcts-score", b="heuristic", sims=100, original_selection=True),
     ]
     runs += [dict(group="scaling", a="mcts-score", b="heuristic", sims=s) for s in scaling_sims]
+    # The same search told the opponent's hand, or the hand and the deck order.
+    runs += [dict(group="revealed", a=a, b=b, sims=100)
+             for a in ("mcts-oracle-hand", "mcts-oracle")
+             for b in ("random", "heuristic", "mcts-score")]
     return runs
 
 

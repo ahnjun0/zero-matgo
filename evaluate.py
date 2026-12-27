@@ -11,7 +11,9 @@ import json
 import time
 
 from agents.arena import play_match
-from agents.factory import AGENT_HELP, AGENT_KINDS, build_player, seed_everything, select_device
+from agents.factory import (
+    AGENT_HELP, AGENT_KINDS, build_player, checkpoint_model_config, seed_everything, select_device,
+)
 
 
 def main(argv=None):
@@ -33,10 +35,15 @@ def main(argv=None):
 
     seed_everything(args.seed)
     device = select_device(args.device)
+    # An mcts-net agent without a checkpoint is untrained. When the other side has a
+    # checkpoint, the untrained network is built with the same architecture.
+    config_a = checkpoint_model_config(args.checkpoint) if args.checkpoint else None
+    config_b = checkpoint_model_config(args.checkpoint_b) if args.checkpoint_b else None
     a = build_player(args.a, sims=args.sims, c_puct=args.c_puct, checkpoint=args.checkpoint,
-                     device=device, seed=args.seed)
+                     device=device, seed=args.seed, model_config=config_b)
     b = build_player(args.b, sims=args.sims_b or args.sims, c_puct=args.c_puct,
-                     checkpoint=args.checkpoint_b, device=device, seed=args.seed + 1)
+                     checkpoint=args.checkpoint_b, device=device, seed=args.seed + 1,
+                     model_config=config_a)
     if a.name == b.name:
         a.name, b.name = a.name + "[a]", b.name + "[b]"
 

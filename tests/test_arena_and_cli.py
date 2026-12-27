@@ -125,3 +125,21 @@ def test_human_player_reads_a_choice(monkeypatch, capsys):
     assert "Floor:" in out and "enter a number" in out
     # The opponent's hand is never printed, only its size.
     assert "cards in hand" in out
+
+
+def test_untrained_opponent_takes_the_architecture_of_the_checkpoint(tmp_path, capsys):
+    from agents.factory import checkpoint_model_config
+    from agents.networks.model import MatgoNet, save_checkpoint
+    path = str(tmp_path / "small.pt")
+    save_checkpoint(path, MatgoNet(d_model=32, card_layers=1, temporal_layers=1, max_seq_len=8))
+
+    config = checkpoint_model_config(path)
+    assert (config.d_model, config.card_layers, config.max_seq_len) == (32, 1, 8)
+
+    untrained = build_player("mcts-net", sims=4, seed=0, model_config=config, quiet=True)
+    assert untrained.searcher.evaluator.model.config == config
+
+    out_file = tmp_path / "r.json"
+    evaluate.main(["--a", "mcts-net", "--checkpoint", path, "--b", "mcts-net", "--deals", "1",
+                   "--sims", "4", "--json", str(out_file)])
+    assert json.loads(out_file.read_text())["games"] == 2

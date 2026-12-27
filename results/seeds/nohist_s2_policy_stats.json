@@ -1,0 +1,16 @@
+{
+  "checkpoint": "runs/nohist_s2/latest.pt",
+  "games": 600,
+  "policy_only_vs_random": {
+    "wins": 406,
+    "losses": 161,
+    "draws": 33,
+    "win_rate": 0.6767
+  },
+  "decisions_with_a_choice": 4159,
+  "plays_capturing_card": 0.6069,
+  "policy_mass_on_capturing_cards": 0.538,
+  "uniform_random_baseline": 0.5006,
+  "go_stop_decisions": 409,
+  "calls_stop": 0.9902
+}

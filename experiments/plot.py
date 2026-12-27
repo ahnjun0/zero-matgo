@@ -3,12 +3,11 @@
     pip install matplotlib
     python experiments/plot.py
 
-Reads results/baselines.json and results/laptop_run_metrics.csv,
+Reads results/baselines.json and results/seeds/*_metrics.csv,
 writes SVG files to docs/figures/.
 """
 import csv
 import json
-import math
 import os
 
 import matplotlib
@@ -43,14 +42,6 @@ plt.rcParams.update({
     "savefig.facecolor": SURFACE,
     "svg.fonttype": "path",
 })
-
-
-def wilson(wins: int, n: int, z: float = 1.96):
-    p = wins / n
-    denom = 1 + z * z / n
-    center = (p + z * z / (2 * n)) / denom
-    half = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / denom
-    return center - half, center + half
 
 
 def style_axis(ax, title: str, ylabel: str = ""):
@@ -195,52 +186,81 @@ def plot_sign_ablation(results):
     save(fig, "sign_ablation.svg")
 
 
-def plot_training(metrics_path):
-    with open(metrics_path) as f:
+def read_metrics(path):
+    with open(path) as f:
         rows = list(csv.DictReader(f))
-    train_rows = [r for r in rows if r["loss"]]
-    eval_rows = [r for r in rows if r["eval_win_rate"]]
+    return [r for r in rows if r["loss"]], [r for r in rows if r["eval_win_rate"]]
 
-    it = [int(r["iteration"]) for r in train_rows]
-    eval_it = [int(r["iteration"]) for r in eval_rows]
-    wins = [int(r["eval_wins"]) for r in eval_rows]
-    n = [int(r["eval_wins"]) + int(r["eval_losses"]) + int(r["eval_draws"]) for r in eval_rows]
-    win_rate = [100 * w / k for w, k in zip(wins, n)]
-    ci = [wilson(w, k) for w, k in zip(wins, n)]
-    margin = [float(r["eval_margin"]) for r in eval_rows]
 
-    fig, grid = plt.subplots(2, 2, figsize=(9.2, 6.6))
-    fig.subplots_adjust(wspace=0.28, hspace=0.62)
+def band_with_mean(ax, xs, runs, color, markers=False):
+    """Mean of the runs as a line, their minimum-to-maximum range as a band."""
+    mean = [sum(col) / len(col) for col in zip(*runs)]
+    ax.fill_between(xs, [min(col) for col in zip(*runs)], [max(col) for col in zip(*runs)],
+                    color=color, alpha=0.18, linewidth=0, zorder=2)
+    ax.plot(xs, mean, color=color, linewidth=2, solid_joinstyle="round", solid_capstyle="round", zorder=3)
+    if markers:
+        ax.plot(xs, mean, linestyle="none", marker="o", markersize=8, markerfacecolor=color,
+                markeredgecolor=SURFACE, markeredgewidth=2, zorder=4)
+    return mean
+
+
+def plot_training(seed_dir):
+    """Three seeds each for the default network and for the one without temporal input."""
+    conditions = [("hist", "With observation history (default)", BLUE),
+                  ("nohist", "Current observation only (--max-seq-len 1)", ORANGE)]
+    seeds = (0, 1, 2)
+
+    fig, grid = plt.subplots(2, 2, figsize=(9.2, 6.9))
+    fig.subplots_adjust(wspace=0.28, hspace=0.62, top=0.88)
     axes = list(grid.flat)
-
     style_axis(axes[0], "Policy loss", "cross-entropy")
-    line_with_ci(axes[0], it, [float(r["loss_policy"]) for r in train_rows])
     style_axis(axes[1], "Value loss", "mean squared error")
-    line_with_ci(axes[1], it, [float(r["loss_value"]) for r in train_rows])
-
     style_axis(axes[2], "Win rate vs. rule-based player", "games won (%)")
-    reference_line(axes[2], 50, "even: 50%", x=0.78, ha="center", below=True)
-    line_with_ci(axes[2], eval_it, win_rate, [100 * lo for lo, _ in ci], [100 * hi for _, hi in ci])
-    axes[2].set_ylim(20, 90)
-    end_label(axes[2], eval_it[0], 100 * ci[0][0], f"{win_rate[0]:.1f}%", dy=-2, dx=8)
-    end_label(axes[2], eval_it[-1], 100 * ci[-1][1], f"{win_rate[-1]:.1f}%")
-
     style_axis(axes[3], "Mean payout margin vs. rule-based player", "points per game")
+    reference_line(axes[2], 50, "even: 50%", x=0.78, ha="center", below=True)
     reference_line(axes[3], 0, "even: 0", x=0.02, ha="left")
-    line_with_ci(axes[3], eval_it, margin)
-    end_label(axes[3], eval_it[0], margin[0], f"{margin[0]:+.1f}", dy=-2, dx=10)
-    end_label(axes[3], eval_it[-1], margin[-1], f"{margin[-1]:+.1f}", dy=-10)
-    pad = 0.15 * (max(margin) - min(margin) + 1)
-    axes[3].set_ylim(min(min(margin), 0) - pad, max(max(margin), 0) + 2.5 * pad)
 
+    games = max_it = 0
+    last = {2: [], 3: []}          # panel -> (value, text) of each series at the last evaluation
+    for key, _, color in conditions:
+        runs = [read_metrics(os.path.join(seed_dir, f"{key}_s{s}_metrics.csv")) for s in seeds]
+        it = [int(r["iteration"]) for r in runs[0][0]]
+        eval_it = [int(r["iteration"]) for r in runs[0][1]]
+        max_it = max(it)
+        first = runs[0][1][0]
+        games = int(first["eval_wins"]) + int(first["eval_losses"]) + int(first["eval_draws"])
+
+        band_with_mean(axes[0], it, [[float(r["loss_policy"]) for r in tr] for tr, _ in runs], color)
+        band_with_mean(axes[1], it, [[float(r["loss_value"]) for r in tr] for tr, _ in runs], color)
+        win = band_with_mean(axes[2], eval_it, [[100 * float(r["eval_win_rate"]) for r in ev] for _, ev in runs],
+                             color, markers=True)
+        margin = band_with_mean(axes[3], eval_it, [[float(r["eval_margin"]) for r in ev] for _, ev in runs],
+                                color, markers=True)
+        last[2].append((win[-1], f"{win[-1]:.1f}%"))
+        last[3].append((margin[-1], f"{margin[-1]:+.1f}"))
+
+    # End values to the right of the last point: the higher one above it, the lower one below.
+    # In the margin panel the lower one is pushed clear of the zero line.
+    for panel, values in last.items():
+        for rank, (value, text) in enumerate(sorted(values, reverse=True)):
+            below = -2 if panel == 2 else -10
+            end_label(axes[panel], max_it, value, text, dy=2 if rank == 0 else below, dx=9)
+
+    axes[2].set_ylim(30, 85)
+    axes[3].set_ylim(-18, 10)
     for ax in axes:
         ax.set_xlabel("training iteration", fontsize=9)
-        ax.set_xlim(-0.8, max(it) + 0.8)
-        ax.set_xticks(range(0, max(it) + 1, 4))
+        ax.set_xlim(-0.8, max_it + (4.2 if ax in axes[2:] else 0.8))
+        ax.set_xticks(range(0, max_it + 1, 4))
+
+    handles = [Rectangle((0, 0), 1, 1, facecolor=color, linewidth=0) for _, _, color in conditions]
+    fig.legend(handles, [label for _, label, _ in conditions], loc="upper left", bbox_to_anchor=(0.115, 0.975),
+               ncol=2, frameon=False, fontsize=9, handlelength=1.0, handleheight=1.0, columnspacing=1.6)
 
     fig.text(0.125, 0.0,
-             f"Small CPU run. Evaluation: {n[0]} games per point on the same paired deals, greedy network-guided MCTS;\n"
-             "iteration 0 is the untrained network. Bars are 95% Wilson intervals.",
+             f"Small CPU runs, three seeds per setting. Lines are the mean of the three seeds, bands their range.\n"
+             f"Evaluation: {games} games per seed and point on the same paired deals, greedy network-guided MCTS;\n"
+             "iteration 0 is the untrained network.",
              fontsize=8.5, color=TEXT_2, va="top", linespacing=1.5)
     save(fig, "training_curve.svg")
 
@@ -250,11 +270,11 @@ def main():
         results = json.load(f)
     plot_search_scaling(results)
     plot_sign_ablation(results)
-    metrics = os.path.join(ROOT, "results", "laptop_run_metrics.csv")
-    if os.path.exists(metrics):
-        plot_training(metrics)
+    seed_dir = os.path.join(ROOT, "results", "seeds")
+    if os.path.exists(os.path.join(seed_dir, "hist_s0_metrics.csv")):
+        plot_training(seed_dir)
     else:
-        print("skipped training curve:", os.path.relpath(metrics, ROOT), "not found")
+        print("skipped training curve:", os.path.relpath(seed_dir, ROOT), "has no metrics")
 
 
 if __name__ == "__main__":

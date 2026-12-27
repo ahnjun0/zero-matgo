@@ -106,3 +106,47 @@ part of the 2025-2026 experiments.
 - Development notes, an outdated training guide and one-off analysis scripts tied to
   checkpoints that are not published.
 - Model checkpoints. None of them were trained with a correct search (see S1).
+
+## 5. After the first public version
+
+Changes made after the repository was first published (commit `d7f2c5d`).
+
+### Bug fix
+
+- **`--max-seq-len 1` crashed.** The earlier observations were taken with a negative
+  slice, `frames[-(max_seq_len - 1):]`. For `max_seq_len == 1` this is `frames[-0:]`,
+  the whole list, so a network without temporal input was handed its full history and
+  rejected it. The setting had never been run. The slice is now `history_tail` in
+  `agents/evaluators.py`, used by self-play, evaluation and the players.
+  Tests: `test_history_tail_keeps_what_fits_before_the_current_frame`,
+  `test_a_model_without_history_can_be_given_one`, `test_training_runs_without_history`.
+
+### Corrections to reported numbers
+
+- **Opponent "untrained network" had the wrong size.** `evaluate.py` and
+  `experiments/policy_stats.py` built the untrained network with the default
+  configuration (7.6M parameters) while the trained one was the small model (1.1M).
+  Both now take the architecture from the checkpoint they are compared with
+  (`checkpoint_model_config`, `--like`; test
+  `test_untrained_opponent_takes_the_architecture_of_the_checkpoint`). README 8.3
+  changed accordingly: against the
+  untrained network 282 / 118 / 0 (70.5%) became 300 / 100 / 0 (75.0%), and the
+  untrained policy row changed from 50.9% captures and 62.0% wins to 52.3% and 13.0%.
+  The win rate of an untrained policy turned out to depend on its arbitrary go/stop
+  bias, which the README now says.
+- **One seed became three.** The first version reported a single training run. Its
+  policy played the capturing card in 91.5% of the positions with a choice; the two
+  further seeds give 73.9% and 76.1%. The README now reports all three.
+
+### Additions
+
+- **Seed repetitions and an ablation of the observation history** (README 8.3 and 8.4,
+  `results/seeds/`).
+- **Reference agents that are shown hidden cards** (`mcts-oracle-hand`, `mcts-oracle`;
+  `reveal` argument of `MCTSSearcher`). Used only for the reference rows in README 8.1.
+  Tests: `test_perfect_information_mode_searches_the_true_state`,
+  `test_hand_reveal_keeps_the_opponent_hand_and_shuffles_the_deck`,
+  `test_default_search_does_sample`, `test_unknown_reveal_mode_is_rejected`.
+- `experiments/policy_stats.py` also reports how often the policy stops at a go/stop
+  decision.
+- **Tests**: 437 became 447.

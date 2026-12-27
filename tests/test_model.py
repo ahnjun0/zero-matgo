@@ -204,3 +204,31 @@ def test_evaluator_uses_history_and_truncates_it():
     assert v_plain[0] == v_none[0]
     assert v_plain[0] != v_hist[0]
     assert v_long[0] == pytest.approx(v_tail[0], abs=1e-6)
+
+
+# ---------------------------------------------------------------------
+# History truncation
+# ---------------------------------------------------------------------
+def test_history_tail_keeps_what_fits_before_the_current_frame():
+    from agents.evaluators import history_tail
+    frames = [0, 1, 2, 3, 4]
+    assert history_tail(frames, max_seq_len=1) == []          # no room for history
+    assert history_tail(frames, max_seq_len=2) == [4]
+    assert history_tail(frames, max_seq_len=4) == [2, 3, 4]
+    assert history_tail(frames, max_seq_len=6) == frames
+    assert history_tail(frames, max_seq_len=32) == frames
+    assert history_tail([], max_seq_len=1) == []
+    assert len(history_tail(np.zeros((5, 32, 48)), max_seq_len=1)) == 0
+
+
+def test_a_model_without_history_can_be_given_one():
+    """Regression: with max_seq_len == 1 the evaluator used to pass the whole history on."""
+    model = MatgoNet(d_model=32, card_layers=1, temporal_layers=1, max_seq_len=1)
+    evaluator = NetworkEvaluator(model)
+    env = MatgoEnv()
+    env.reset(seed=8)
+
+    _, with_history = evaluator.evaluate([env.state], [_game_frames(9, 5)])
+    _, without = evaluator.evaluate([env.state])
+
+    assert with_history[0] == without[0]

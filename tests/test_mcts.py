@@ -334,3 +334,70 @@ def test_search_only_agent_beats_random_play():
     assert result.games == 40
     assert result.wins >= 28, result.summary()
     assert result.mean_margin > 0
+
+
+# ---------------------------------------------------------------------
+# Perfect-information reference mode
+# ---------------------------------------------------------------------
+def test_perfect_information_mode_searches_the_true_state(monkeypatch):
+    """The reference mode never samples: every leaf is a continuation of the real deal."""
+    state = _mid_game_state(seed=13)
+    true_deck = [c.id for c in state.deck]
+    op = 1 - state.turn
+    true_op_hand = {c.id for c in state.players[op].hand}
+    leaves = []
+
+    class Spy(ScoreDiffEvaluator):
+        def evaluate(self, states, histories=None):
+            leaves.extend(states)
+            return super().evaluate(states, histories)
+
+    searcher = MCTSSearcher(Spy(), simulations=60, seed=0, reveal="all")
+    monkeypatch.setattr(searcher, "determinize", lambda s: pytest.fail("must not sample a world"))
+
+    result = searcher.search(state)
+
+    assert result.best_action() in engine.legal_actions(state)
+    assert len(leaves) > 10
+    for leaf in leaves:
+        deck = [c.id for c in leaf.deck]
+        assert deck == true_deck[:len(deck)], "the deck is drawn from its end, in the real order"
+        assert {c.id for c in leaf.players[op].hand} <= true_op_hand
+    assert [c.id for c in state.deck] == true_deck, "the root state is untouched"
+
+
+def test_default_search_does_sample():
+    state = _mid_game_state(seed=13)
+    op = 1 - state.turn
+    true_op_hand = {c.id for c in state.players[op].hand if not c.is_dummy}
+    seen = []
+
+    class Spy(ScoreDiffEvaluator):
+        def evaluate(self, states, histories=None):
+            seen.extend(states)
+            return super().evaluate(states, histories)
+
+    MCTSSearcher(Spy(), simulations=40, seed=0).search(state)
+    # Leaves reached after the searcher's own first move still hold the opponent's sampled hand.
+    assert any(not {c.id for c in leaf.players[op].hand if not c.is_dummy} <= true_op_hand for leaf in seen)
+
+
+def test_hand_reveal_keeps_the_opponent_hand_and_shuffles_the_deck():
+    state = _mid_game_state(seed=13)
+    op = 1 - state.turn
+    true_op_hand = {c.id for c in state.players[op].hand}
+    true_deck = [c.id for c in state.deck]
+    searcher = MCTSSearcher(ScoreDiffEvaluator(), simulations=1, seed=0, reveal="hand")
+
+    worlds = [searcher._sample_world(state) for _ in range(30)]
+
+    for world in worlds:
+        assert {c.id for c in world.players[op].hand} == true_op_hand
+        assert sorted(c.id for c in world.deck) == sorted(true_deck)
+    assert len({tuple(c.id for c in w.deck) for w in worlds}) > 20, "deck order is resampled"
+    assert [c.id for c in state.deck] == true_deck
+
+
+def test_unknown_reveal_mode_is_rejected():
+    with pytest.raises(ValueError):
+        MCTSSearcher(ScoreDiffEvaluator(), reveal="everything")

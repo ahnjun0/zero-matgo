@@ -12,6 +12,7 @@ from core.encoder import ObservationEncoder
 from core.engine import MatgoEngine
 from core.game_state import GameState, GamePhase
 from core.rules import MatgoRules
+from agents.evaluators import history_tail
 from agents.mcts.search import MCTSSearcher
 
 
@@ -195,7 +196,8 @@ class MCTSPlayer(BasePlayer):
     def act(self, state: GameState) -> int:
         seat = state.turn
         past = self._history[seat]
-        history = np.stack(past[-self.max_history:]) if past else None
+        recent = history_tail(past, self.max_history + 1)
+        history = np.stack(recent) if recent else None
 
         self.last_result = self.searcher.search(state, history=history, add_noise=False)
         past.append(ObservationEncoder.encode(state))

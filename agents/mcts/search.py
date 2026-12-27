@@ -94,7 +94,8 @@ class MCTSSearcher:
 
     def __init__(self, evaluator, simulations: int = 200, c_puct: float = 1.0,
                  dirichlet_alpha: float = 0.15, dirichlet_epsilon: float = 0.15,
-                 score_scale: float = 20.0, seed: Optional[int] = None):
+                 score_scale: float = 20.0, seed: Optional[int] = None,
+                 reveal: str = "none"):
         self.engine = MatgoEngine()
         self.evaluator = evaluator
         self.simulations = simulations
@@ -103,6 +104,14 @@ class MCTSSearcher:
         self.dirichlet_epsilon = dirichlet_epsilon
         self.score_scale = score_scale
         self.rng = np.random.default_rng(seed)
+        # Reference modes for experiments. They cheat and are not legal players; they
+        # bound what the search could gain from knowing the hidden cards.
+        #   "none": sample the opponent's hand and the deck order (the real agent)
+        #   "hand": the opponent's true hand is known, only the deck order is sampled
+        #   "all":  the true state is searched, deck order included
+        if reveal not in ("none", "hand", "all"):
+            raise ValueError(f"reveal must be 'none', 'hand' or 'all', got {reveal!r}")
+        self.reveal = reveal
 
     # ------------------------------------------------------------------
     # Public API
@@ -175,7 +184,7 @@ class MCTSSearcher:
     # ------------------------------------------------------------------
     def _descend(self, root: MCTSNode, root_state: GameState) -> Tuple[MCTSNode, GameState]:
         """Selection: sample a world and follow Q + U down to a leaf."""
-        state = self.determinize(root_state)
+        state = self._sample_world(root_state)
         node = root
         while node.is_expanded and not state.is_ended:
             action = node.select_action(self.c_puct, self.engine.legal_actions(state), state.turn)
@@ -187,6 +196,15 @@ class MCTSSearcher:
             if node.turn_player_idx is None:
                 node.turn_player_idx = state.turn
         return node, state
+
+    def _sample_world(self, root_state: GameState) -> GameState:
+        if self.reveal == "none":
+            return self.determinize(root_state)
+        state = root_state.clone()
+        if self.reveal == "hand":
+            order = self.rng.permutation(len(state.deck))
+            state.deck = [state.deck[i] for i in order]
+        return state
 
     def _expand(self, node: MCTSNode, actions: List[int], policy_logits: np.ndarray) -> None:
         """Add a child per legal action, with the softmax over legal logits as prior."""
